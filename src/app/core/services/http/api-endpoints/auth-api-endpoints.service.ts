@@ -1,22 +1,20 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { HttpService } from '../http/http.service';
+import { HttpService } from '../http.service';
 import {
   LoginCredentials,
   LoginResponse,
   RefreshTokenResponse,
   UserProfile,
   LogoutResponse
-} from '../../models/auth.model';
+} from '../../../models/auth.model';
 
 /**
  * Authentication service for handling user authentication operations
  */
-@Injectable({
-  providedIn: 'root'
-})
-export class ApiEndpointsService {
-  private httpService = inject(HttpService);
+@Injectable({ providedIn: 'root' })
+export class AuthApiEndpointsService {
+  constructor(private readonly httpService: HttpService) {}
 
   /**
    * Login user with email and password

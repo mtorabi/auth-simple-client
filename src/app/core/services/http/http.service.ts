@@ -13,13 +13,11 @@ interface HttpOptions {
   withCredentials?: boolean;
 }
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class HttpService {
   constructor(
-    private http: HttpClient,
-    private apiConfig: ApiConfigService
+    private readonly http: HttpClient,
+    private readonly apiConfig: ApiConfigService
   ) {}
 
   /**

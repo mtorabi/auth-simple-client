@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { BehaviorSubject, Observable, tap } from "rxjs";
-import { ApiEndpointsService } from "./api-endpoints.service";
-import { LoginResponse, UserProfile } from "../../models/auth.model";
+import { LoginResponse, UserProfile } from "../models/auth.model";
+import { AuthApiEndpointsService } from "./http/api-endpoints/auth-api-endpoints.service";
 
 const LOCAL_STORAGE_KEY = 'deskbird_auth';
 const TOKEN_STORAGE_KEY = LOCAL_STORAGE_KEY + '_token';
@@ -16,7 +16,7 @@ export class AuthService {
 
     currentUser$ = this.currentUserSubject.asObservable();
 
-    constructor(private authEndpoints: ApiEndpointsService) {
+    constructor(private readonly authEndpoints: AuthApiEndpointsService) {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
         if (raw && raw !== 'undefined') {
             try {
