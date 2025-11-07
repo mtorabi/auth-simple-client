@@ -64,7 +64,7 @@ export class UserListComponent extends BaseComponent implements OnInit {
   ) {
     super();
     this.initializeForm();
-    
+
     // Subscribe to current user from store
     this.store.select(selectCurrentUser).subscribe(user => {
       this.currentUser.set(user);
@@ -107,6 +107,10 @@ export class UserListComponent extends BaseComponent implements OnInit {
     });
   }
 
+  /**
+   * Open dialog to create a new user
+   * @returns 
+   */
   public openNew(): void {
     if (!this.isAdmin()) {
       this.messageService.add({
@@ -116,7 +120,7 @@ export class UserListComponent extends BaseComponent implements OnInit {
       });
       return;
     }
-    
+
     this.selectedUser = null;
     this.userForm.reset();
     // Enable email and password fields for new users
@@ -125,6 +129,11 @@ export class UserListComponent extends BaseComponent implements OnInit {
     this.userDialog = true;
   }
 
+  /**
+   * Get the severity level for a user role
+   * @param role - User role
+   * @returns Severity level
+   */
   public getRoleSeverity(role: string): 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast' | undefined | null {
     switch (role) {
       case 'ADMIN':
@@ -133,9 +142,14 @@ export class UserListComponent extends BaseComponent implements OnInit {
         return 'info';
       default:
         return undefined;
-    }   
+    }
   }
 
+  /**
+   * Open dialog to edit an existing user
+   * @param user 
+   * @returns 
+   */
   public editUser(user: User): void {
     if (!this.isAdmin()) {
       this.messageService.add({
@@ -145,7 +159,7 @@ export class UserListComponent extends BaseComponent implements OnInit {
       });
       return;
     }
-    
+
     this.selectedUser = user;
     this.userForm.patchValue({
       firstName: user.firstName,
@@ -155,12 +169,21 @@ export class UserListComponent extends BaseComponent implements OnInit {
     this.userForm.get('email')?.disable();
     this.userForm.get('password')?.disable();
     this.userDialog = true;
-  } 
-  
+  }
+
+  /**
+   * Check if creating a new user
+   * @returns 
+   */
   public isCreatingNewUser(): boolean {
     return this.selectedUser === null;
   }
-  
+
+  /**
+   * delete user with confirmation
+   * @param user 
+   * @returns 
+   */
   public confirmDeleteUser(user: User): void {
     if (!this.isAdmin()) {
       this.messageService.add({
@@ -192,13 +215,17 @@ export class UserListComponent extends BaseComponent implements OnInit {
     });
   }
 
+  /**
+   * call service to delete user
+   * @param userId 
+   */
   private deleteUser(userId: number): void {
     this.userService.deleteUser(userId).subscribe({
       next: () => {
         // Remove the user from the list
         const currentUsers = this.users();
         this.users.set(currentUsers.filter(u => u.id !== userId));
-        
+
         this.messageService.add({
           severity: 'success',
           summary: 'Success',
@@ -215,12 +242,19 @@ export class UserListComponent extends BaseComponent implements OnInit {
     });
   }
 
+  /**
+   * Hide user detail dialog
+   */
   public hideDialog(): void {
     this.userDialog = false;
     this.selectedUser = null;
     this.userForm.reset();
   }
 
+  /**
+   * save user (create or update)
+   * @returns 
+   */
   public saveUser(): void {
     if (this.userForm.invalid) {
       this.userForm.markAllAsTouched();
@@ -235,54 +269,65 @@ export class UserListComponent extends BaseComponent implements OnInit {
     const formData = this.userForm.value;
 
     if (this.selectedUser) {
-      // Update existing user
-      this.userService.updateUser(this.selectedUser.id, formData).subscribe({
-        next: (updatedUser) => {
-          // Update the user in the list
-          const currentUsers = this.users();
-          const index = currentUsers.findIndex(u => u.id === updatedUser.id);
-          if (index !== -1) {
-            currentUsers[index] = updatedUser;
-            this.users.set([...currentUsers]);
-          }
-          
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: 'User updated successfully'
-          });
-          this.hideDialog();
-        },
-        error: (error) => {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: error.message || 'Failed to update user'
-          });
-        }
-      });
+      this.updateUser(this.selectedUser.id, formData);
     } else {
       // Create new user
-      this.userService.createUser(formData).subscribe({
-        next: (newUser) => {
-          // Add the new user to the list
-          this.users.set([...this.users(), newUser]);
-          
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: 'User created successfully'
-          });
-          this.hideDialog();
-        },
-        error: (error) => {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: error.message || 'Failed to create user'
-          });
-        }
-      });
+      this.createUser(formData);
     }
+  }
+  createUser(formData: any) {
+    this.userService.createUser(formData).subscribe({
+      next: (newUser) => {
+        // Add the new user to the list
+        this.users.set([...this.users(), newUser]);
+
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'User created successfully'
+        });
+        this.hideDialog();
+      },
+      error: (error) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: error.message || 'Failed to create user'
+        });
+      }
+    });
+  }
+  /**
+   * call service to update user
+   * @param id 
+   * @param formData 
+   */
+  private updateUser(id: number, formData: any) {
+    // Update existing user
+    this.userService.updateUser(id, formData).subscribe({
+      next: (updatedUser) => {
+        // Update the user in the list
+        const currentUsers = this.users();
+        const index = currentUsers.findIndex(u => u.id === updatedUser.id);
+        if (index !== -1) {
+          currentUsers[index] = updatedUser;
+          this.users.set([...currentUsers]);
+        }
+
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'User updated successfully'
+        });
+        this.hideDialog();
+      },
+      error: (error) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: error.message || 'Failed to update user'
+        });
+      }
+    });
   }
 }

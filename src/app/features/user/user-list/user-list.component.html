@@ -41,8 +41,8 @@
             </td>
             <td>
               <p-button type="button" icon="pi pi-pencil" class="p-button-text p-button-sm"
-                (click)="editUser(user)" [disabled]="!isAdmin()"></p-button>
-              <p-button type="button" icon="pi pi-trash" severity="danger"
+                (click)="editUser(user)" [disabled]="!isAdmin()" size="small"></p-button>
+              <p-button type="button" icon="pi pi-trash" severity="danger" size="small"
                 class="p-button-text p-button-sm p-button-danger" (click)="confirmDeleteUser(user)" [disabled]="!isAdmin()"></p-button>
             </td>
           </tr>
