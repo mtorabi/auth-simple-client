@@ -4,6 +4,8 @@ import { ButtonModule } from 'primeng/button';
 import { Store } from '@ngrx/store';
 import * as AuthActions from '../../../store/auth/auth.actions';
 import { selectCurrentUser } from '../../../store/auth/auth.selectors';
+import { Observable } from 'rxjs';
+import { UserProfile } from '../../models/auth.model';
 
 @Component({
   selector: 'app-header',
@@ -13,7 +15,7 @@ import { selectCurrentUser } from '../../../store/auth/auth.selectors';
   styleUrl: './header.component.scss'
 })
 export class HeaderComponent {
-  public currentUser$;
+  public currentUser$: Observable<UserProfile | null>;
   public isMobileMenuOpen = false;
 
   constructor(private store: Store) {
