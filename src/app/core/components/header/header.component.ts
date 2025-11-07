@@ -14,6 +14,7 @@ import { selectCurrentUser } from '../../../store/auth/auth.selectors';
 })
 export class HeaderComponent {
   public currentUser$;
+  public isMobileMenuOpen = false;
 
   constructor(private store: Store) {
     this.currentUser$ = this.store.select(selectCurrentUser);
@@ -21,5 +22,10 @@ export class HeaderComponent {
 
   public logout(): void {
     this.store.dispatch(AuthActions.logout());
+    this.isMobileMenuOpen = false; // Close menu on logout
+  }
+
+  public toggleMobileMenu(): void {
+    this.isMobileMenuOpen = !this.isMobileMenuOpen;
   }
 }
