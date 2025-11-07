@@ -1,16 +1,22 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { ToastModule } from 'primeng/toast';
 import { ToolbarModule } from 'primeng/toolbar';
+import { InputTextModule } from 'primeng/inputtext';
+import { Store } from '@ngrx/store';
 import { UserService } from '../user.service';
-import { UserProfile } from '../../../core/models/auth.model';
 import { BaseComponent } from '../../../core/components/base.component';
 import { MessageService } from 'primeng/api';
 import { Tag } from 'primeng/tag';
+import { Dialog } from 'primeng/dialog';
+import { User } from '../../../core/models/user.model';
+import { UserProfile } from '../../../core/models/auth.model';
+import { selectCurrentUser } from '../../../store/auth/auth.selectors';
 
 /**
  * UserListComponent displays a list of all users in a table format.
@@ -22,29 +28,61 @@ import { Tag } from 'primeng/tag';
   standalone: true,
   imports: [
     CommonModule,
+    ReactiveFormsModule,
     TableModule,
     CardModule,
     ButtonModule,
     MessageModule,
     ToastModule,
     ToolbarModule,
-    Tag
+    InputTextModule,
+    Tag,
+    Dialog
   ],
   providers: [UserService, MessageService],
   templateUrl: './user-list.component.html',
   styleUrls: ['./user-list.component.scss']
 })
 export class UserListComponent extends BaseComponent implements OnInit {
-  public users = signal<UserProfile[]>([]);
+  public users = signal<User[]>([]);
   public isLoading = signal(false);
   public errorMessage = signal<string | null>(null);
+  public userDialog: boolean = false;
+  public userForm!: FormGroup;
+  public currentUser = signal<UserProfile | null>(null);
+  public isAdmin = signal(false);
+  private selectedUser: User | null = null;
 
-  constructor(private userService: UserService) {
+  public constructor(
+    private userService: UserService,
+    private fb: FormBuilder,
+    private messageService: MessageService,
+    private store: Store
+  ) {
     super();
+    this.initializeForm();
+    
+    // Subscribe to current user from store
+    this.store.select(selectCurrentUser).subscribe(user => {
+      this.currentUser.set(user);
+      this.isAdmin.set(user?.role === 'ADMIN');
+    });
   }
 
   public ngOnInit(): void {
     this.loadUsers();
+  }
+
+  /**
+   * Initialize the user form with validators
+   */
+  private initializeForm(): void {
+    this.userForm = this.fb.group({
+      firstName: ['', [Validators.required]],
+      lastName: ['', [Validators.required]],
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(6)]]
+    });
   }
 
   /**
@@ -67,8 +105,23 @@ export class UserListComponent extends BaseComponent implements OnInit {
   }
 
   public openNew(): void {
-    // Placeholder for creating a new user
+    if (!this.isAdmin()) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Access Denied',
+        detail: 'Only administrators can create users'
+      });
+      return;
+    }
+    
+    this.selectedUser = null;
+    this.userForm.reset();
+    // Enable email and password fields for new users
+    this.userForm.get('email')?.enable();
+    this.userForm.get('password')?.enable();
+    this.userDialog = true;
   }
+
   public getRoleSeverity(role: string): 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast' | undefined | null {
     switch (role) {
       case 'ADMIN':
@@ -78,5 +131,113 @@ export class UserListComponent extends BaseComponent implements OnInit {
       default:
         return undefined;
     }   
+  }
+
+  public editUser(user: User): void {
+    if (!this.isAdmin()) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Access Denied',
+        detail: 'Only administrators can edit users'
+      });
+      return;
+    }
+    
+    this.selectedUser = user;
+    this.userForm.patchValue({
+      firstName: user.firstName,
+      lastName: user.lastName
+    });
+    // Disable email and password fields when editing existing users
+    this.userForm.get('email')?.disable();
+    this.userForm.get('password')?.disable();
+    this.userDialog = true;
+  } 
+  
+  public isCreatingNewUser(): boolean {
+    return this.selectedUser === null;
+  }
+  
+  public confirmDeleteUser(user: User): void {
+    if (!this.isAdmin()) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Access Denied',
+        detail: 'Only administrators can delete users'
+      });
+      return;
+    }
+    // Placeholder for deleting a user
+  }
+
+  public hideDialog(): void {
+    this.userDialog = false;
+    this.selectedUser = null;
+    this.userForm.reset();
+  }
+
+  public saveUser(): void {
+    if (this.userForm.invalid) {
+      this.userForm.markAllAsTouched();
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Please fill in all required fields'
+      });
+      return;
+    }
+
+    const formData = this.userForm.value;
+
+    if (this.selectedUser) {
+      // Update existing user
+      this.userService.updateUser(this.selectedUser.id, formData).subscribe({
+        next: (updatedUser) => {
+          // Update the user in the list
+          const currentUsers = this.users();
+          const index = currentUsers.findIndex(u => u.id === updatedUser.id);
+          if (index !== -1) {
+            currentUsers[index] = updatedUser;
+            this.users.set([...currentUsers]);
+          }
+          
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'User updated successfully'
+          });
+          this.hideDialog();
+        },
+        error: (error) => {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: error.message || 'Failed to update user'
+          });
+        }
+      });
+    } else {
+      // Create new user
+      this.userService.createUser(formData).subscribe({
+        next: (newUser) => {
+          // Add the new user to the list
+          this.users.set([...this.users(), newUser]);
+          
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'User created successfully'
+          });
+          this.hideDialog();
+        },
+        error: (error) => {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: error.message || 'Failed to create user'
+          });
+        }
+      });
+    }
   }
 }

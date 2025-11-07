@@ -22,4 +22,29 @@
     padding: 2rem;
     color: var(--text-color-secondary);
   }
+
+  .form-group {
+    margin-bottom: 1.5rem;
+    
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--p-text-color);
+      font-weight: 500;
+      font-size: 0.9rem;
+      
+      .required-indicator {
+        color: var(--p-red-500);
+        margin-left: 0.25rem;
+      }
+    }
+    
+    .error-message {
+      display: block;
+      margin-top: 0.25rem;
+      color: var(--p-red-500);
+      font-size: 0.85rem;
+    }
+  }
+
 }

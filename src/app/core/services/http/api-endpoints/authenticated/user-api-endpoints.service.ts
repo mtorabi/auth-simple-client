@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpService } from '../../http.service';
-import { UserProfile } from '../../../../models/auth.model';
 import { AuthenticatedApiEndpoints } from './authenticated-api-endpoints';
+import { User } from '../../../../models/user.model';
 
 /**
  * User API endpoints service for handling user-related operations
@@ -19,9 +19,9 @@ export class UserApiEndpointsService extends AuthenticatedApiEndpoints {
    * Get all users
    * @returns Observable of user profiles array
    */
-  public getUsers(): Observable<UserProfile[]> {
+  public getUsers(): Observable<User[]> {
     const headers = this.getAuthHeaders();
-    return this.http.get<UserProfile[]>('/users', { headers });
+    return this.http.get<User[]>('/users', { headers });
   }
 
   /**
@@ -29,9 +29,30 @@ export class UserApiEndpointsService extends AuthenticatedApiEndpoints {
    * @param id - User ID
    * @returns Observable of user profile
    */
-  public getUserById(id: number): Observable<UserProfile> {
+  public getUserById(id: number): Observable<User> {
     const headers = this.getAuthHeaders();
-    return this.http.get<UserProfile>(`/users/${id}`, { headers });
+    return this.http.get<User>(`/users/${id}`, { headers });
+  }
+
+  /**
+   * Create a new user
+   * @param userData - User data to create
+   * @returns Observable of created user
+   */
+  public createUser(userData: Partial<User>): Observable<User> {
+    const headers = this.getAuthHeaders();
+    return this.http.post<User>('/users', userData, { headers });
+  }
+
+  /**
+   * Update user by ID
+   * @param id - User ID
+   * @param userData - User data to update
+   * @returns Observable of updated user
+   */
+  public updateUser(id: number, userData: Partial<User>): Observable<User> {
+    const headers = this.getAuthHeaders();
+    return this.http.patch<User>(`/users/${id}`, userData, { headers });
   }
 
   

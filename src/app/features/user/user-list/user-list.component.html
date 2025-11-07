@@ -4,7 +4,7 @@
     <ng-template pTemplate="header">
       <p-toolbar class="toolbar-actions">
         <ng-template #start>
-          <p-button label="New" icon="pi pi-plus" (onClick)="openNew()" />
+          <p-button label="New" icon="pi pi-plus" (onClick)="openNew()" [disabled]="!isAdmin()" />
         </ng-template>
       </p-toolbar>
     </ng-template>
@@ -18,7 +18,7 @@
 
 
       <p-table [value]="users()" [loading]="isLoading()" [tableStyle]="{ 'min-width': '50rem' }" [paginator]="true"
-        [rows]="10" class="p-datatable-striped" [scrollable]="true" scrollHeight="flex">
+        [rows]="5" class="p-datatable-striped" [scrollable]="true" scrollHeight="flex">
         <ng-template pTemplate="header">
           <tr>
             <th>ID</th>
@@ -26,6 +26,7 @@
             <th>Last Name</th>
             <th>Email</th>
             <th>Role</th>
+            <th></th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-user>
@@ -33,9 +34,15 @@
             <td>{{ user.id }}</td>
             <td>{{ user.firstName }}</td>
             <td>{{ user.lastName }}</td>
-            <td>{{ user.email }}</td>
+            <td>{{ user.credential.email }}</td>
             <td>
               <p-tag [value]="user.role" [severity]="getRoleSeverity(user.role)" />
+            </td>
+            <td>
+              <p-button type="button" icon="pi pi-pencil" class="p-button-text p-button-sm"
+                (click)="editUser(user)" [disabled]="!isAdmin()"></p-button>
+              <p-button type="button" icon="pi pi-trash" severity="danger"
+                class="p-button-text p-button-sm p-button-danger" (click)="confirmDeleteUser(user)" [disabled]="!isAdmin()"></p-button>
             </td>
           </tr>
         </ng-template>
@@ -47,4 +54,51 @@
       </p-table>
     </ng-template>
   </p-card>
+
+  <p-dialog [(visible)]="userDialog" [style]="{ width: '450px' }" header="User Details" [modal]="true">
+    <ng-template #content>
+      <form [formGroup]="userForm">
+        <div class="form-group">
+          <label for="firstName" class="form-label">
+            First Name
+            <span aria-label="required" class="required-indicator">*</span>
+          </label>
+          <input id="firstName" pInputText formControlName="firstName" placeholder="Enter the first name" type="text"
+            aria-required="true" class="p-inputtext-fluid" />
+        </div>
+        <div class="form-group">
+          <label for="lastName" class="form-label">
+            Last Name
+            <span aria-label="required" class="required-indicator">*</span>
+          </label>
+          <input id="lastName" pInputText formControlName="lastName" placeholder="Enter the last name" type="text"
+            aria-required="true" class="p-inputtext-fluid" />
+        </div>
+        @if (isCreatingNewUser()) {
+          <div class="form-group">
+            <label for="email" class="form-label">
+              Email
+              <span aria-label="required" class="required-indicator">*</span>
+            </label>
+            <input id="email" pInputText formControlName="email" placeholder="Enter the email address" type="email"
+              aria-required="true" class="p-inputtext-fluid" />
+          </div>
+          <div class="form-group">
+            <label for="password" class="form-label">
+              Password
+              <span aria-label="required" class="required-indicator">*</span>
+            </label>
+            <input id="password" pInputText formControlName="password" placeholder="Enter the password (min 6 characters)" type="password"
+              aria-required="true" class="p-inputtext-fluid" />
+          </div>
+        }
+      </form>
+    </ng-template>
+
+    <ng-template #footer>
+      <p-button label="Cancel" icon="pi pi-times" text (click)="hideDialog()" />
+      <p-button label="Save" icon="pi pi-check" (click)="saveUser()" />
+    </ng-template>
+  </p-dialog>
+
 </div>
