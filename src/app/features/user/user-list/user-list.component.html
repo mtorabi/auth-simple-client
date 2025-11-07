@@ -1,0 +1,63 @@
+<div class="user-list-container">
+  <p-card>
+    <ng-template pTemplate="header">
+      <div class="card-header">
+        <h2>User List</h2>
+        <div class="header-actions">
+          @if (currentUser$ | async; as currentUser) {
+            <span class="user-info">Logged in as: <strong>{{ currentUser.email }}</strong></span>
+          }
+          <p-button 
+            label="Logout" 
+            icon="pi pi-sign-out" 
+            (onClick)="logout()"
+            severity="secondary"
+            [outlined]="true">
+          </p-button>
+        </div>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="content">
+      <p-message 
+        *ngIf="errorMessage()" 
+        severity="error" 
+        [text]="errorMessage()!">
+      </p-message>
+
+      <p-table 
+        [value]="users()" 
+        [loading]="isLoading()"
+        [tableStyle]="{ 'min-width': '50rem' }"
+        styleClass="p-datatable-striped">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>ID</th>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Email</th>
+            <th>Role</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-user>
+          <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.firstName }}</td>
+            <td>{{ user.lastName }}</td>
+            <td>{{ user.email }}</td>
+            <td>
+              <span [class]="'role-badge role-' + user.role">
+                {{ user.role }}
+              </span>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="5" class="text-center">No users found.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </ng-template>
+  </p-card>
+</div>
