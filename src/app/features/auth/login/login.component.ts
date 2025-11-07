@@ -1,13 +1,14 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { MessageModule } from 'primeng/message';
-import { AuthService } from '../../../core/services/auth.service';
+import { Store } from '@ngrx/store';
+import * as AuthActions from '../../../store/auth/auth.actions';
+import { selectAuthLoading, selectAuthError } from '../../../store/auth/auth.selectors';
 
 /**
  * LoginComponent handles user authentication by providing a login form.
@@ -31,14 +32,16 @@ import { AuthService } from '../../../core/services/auth.service';
 })
 export class LoginComponent {
   loginForm: FormGroup;
-  isLoading = signal(false);
-  errorMessage = signal<string | null>(null);
+  isLoading$;
+  errorMessage$;
 
   public constructor(
     private fb: FormBuilder,
-    private router: Router,
-    private authService: AuthService
+    private store: Store
   ) {
+    this.isLoading$ = this.store.select(selectAuthLoading);
+    this.errorMessage$ = this.store.select(selectAuthError);
+    
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]]
@@ -57,21 +60,9 @@ export class LoginComponent {
     if (!this.loginForm.valid) {
       return;
     }
-    this.isLoading.set(true);
-    this.errorMessage.set(null);
 
     const { email, password } = this.loginForm.value;
-
-    this.authService.login(email, password).subscribe({
-      next: () => {
-        this.isLoading.set(false);
-        this.router.navigate(['/users']);
-      },
-      error: (error) => {
-        this.errorMessage.set(error.message || 'Login failed. Please check your credentials.');
-        this.isLoading.set(false);
-      }
-    });
+    this.store.dispatch(AuthActions.login({ email, password }));
   }
 
   public onForgotPassword(event: Event): void {

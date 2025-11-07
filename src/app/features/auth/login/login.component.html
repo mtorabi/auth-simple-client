@@ -10,14 +10,14 @@
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" aria-labelledby="login-title" novalidate>
       <!-- Live region for form status announcements -->
       <div aria-live="polite" aria-atomic="true" class="sr-only">
-        @if (isLoading()) {
+        @if (isLoading$ | async) {
           <span>Signing in, please wait...</span>
         }
       </div>
 
-      @if (errorMessage()) {
+      @if (errorMessage$ | async; as error) {
       <div role="alert" aria-live="assertive">
-        <p-message severity="error" [text]="errorMessage()!" styleClass="p-mb-3">
+        <p-message severity="error" [text]="error" styleClass="p-mb-3">
         </p-message>
       </div>
       }
@@ -85,10 +85,10 @@
         <p-button 
           type="submit" 
           label="Sign In" 
-          [loading]="isLoading()" 
+          [loading]="isLoading$ | async" 
           [disabled]="loginForm.invalid"
           styleClass="p-button-fluid"
-          [attr.aria-label]="isLoading() ? 'Signing in, please wait' : 'Sign in to your account'"
+          [attr.aria-label]="(isLoading$ | async) ? 'Signing in, please wait' : 'Sign in to your account'"
         >
         </p-button>
       </div>
