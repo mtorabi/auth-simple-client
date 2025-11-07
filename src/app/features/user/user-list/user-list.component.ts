@@ -10,6 +10,7 @@ import { UserService } from '../user.service';
 import { UserProfile } from '../../../core/models/auth.model';
 import { BaseComponent } from '../../../core/components/base.component';
 import { MessageService } from 'primeng/api';
+import { Tag } from 'primeng/tag';
 
 /**
  * UserListComponent displays a list of all users in a table format.
@@ -26,7 +27,8 @@ import { MessageService } from 'primeng/api';
     ButtonModule,
     MessageModule,
     ToastModule,
-    ToolbarModule
+    ToolbarModule,
+    Tag
   ],
   providers: [UserService, MessageService],
   templateUrl: './user-list.component.html',
@@ -66,5 +68,15 @@ export class UserListComponent extends BaseComponent implements OnInit {
 
   public openNew(): void {
     // Placeholder for creating a new user
+  }
+  public getRoleSeverity(role: string): 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast' | undefined | null {
+    switch (role) {
+      case 'ADMIN':
+        return 'danger';
+      case 'USER':
+        return 'info';
+      default:
+        return undefined;
+    }   
   }
 }

@@ -2,17 +2,11 @@
   <p-toast />
   <p-card>
     <ng-template pTemplate="header">
-      <div class="card-header">
-        <h2>User List</h2>
-      </div>
-
-
       <p-toolbar class="toolbar-actions">
         <ng-template #start>
           <p-button label="New" icon="pi pi-plus" (onClick)="openNew()" />
         </ng-template>
       </p-toolbar>
-
     </ng-template>
 
     <ng-template pTemplate="content">
@@ -41,9 +35,7 @@
             <td>{{ user.lastName }}</td>
             <td>{{ user.email }}</td>
             <td>
-              <span [class]="'role-badge role-' + user.role">
-                {{ user.role }}
-              </span>
+              <p-tag [value]="user.role" [severity]="getRoleSeverity(user.role)" />
             </td>
           </tr>
         </ng-template>
