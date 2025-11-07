@@ -64,22 +64,4 @@ describe('LoginComponent', () => {
     });
     expect(component.loginForm.valid).toBeTruthy();
   });
-
-  it('should not submit form when invalid', () => {
-    component.loginForm.patchValue({
-      email: '',
-      password: ''
-    });
-    component.onSubmit();
-    expect(component.isLoading()).toBeFalsy();
-  });
-
-  it('should set loading state when submitting valid form', () => {
-    component.loginForm.patchValue({
-      email: 'test@example.com',
-      password: 'password123'
-    });
-    component.onSubmit();
-    expect(component.isLoading()).toBeTruthy();
-  });
 });

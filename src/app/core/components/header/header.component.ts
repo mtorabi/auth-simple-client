@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { Store } from '@ngrx/store';
@@ -17,7 +17,7 @@ import { UserProfile } from '../../models/auth.model';
 })
 export class HeaderComponent {
   public currentUser$: Observable<UserProfile | null>;
-  public isMobileMenuOpen = false;
+  public isMobileMenuOpen = signal(false);
 
   constructor(private store: Store) {
     this.currentUser$ = this.store.select(selectCurrentUser);
@@ -25,10 +25,10 @@ export class HeaderComponent {
 
   public logout(): void {
     this.store.dispatch(AuthActions.logout());
-    this.isMobileMenuOpen = false; // Close menu on logout
+    this.isMobileMenuOpen.set(false); // Close menu on logout
   }
 
   public toggleMobileMenu(): void {
-    this.isMobileMenuOpen = !this.isMobileMenuOpen;
+    this.isMobileMenuOpen.set(!this.isMobileMenuOpen());
   }
 }

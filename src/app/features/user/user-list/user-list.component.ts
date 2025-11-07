@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TableModule } from 'primeng/table';
@@ -50,10 +50,10 @@ export class UserListComponent extends BaseComponent implements OnInit {
   public users = signal<User[]>([]);
   public isLoading = signal(false);
   public errorMessage = signal<string | null>(null);
-  public userDialog: boolean = false;
+  public userDialog = signal(false);
   public userForm!: FormGroup;
-  public currentUser = signal<UserProfile | null>(null);
-  public isAdmin = signal(false);
+  public currentUser$ = signal<UserProfile | null>(null);
+  public isAdmin = computed(() => this.currentUser$()?.role === 'ADMIN');
   private selectedUser: User | null = null;
 
   public constructor(
@@ -68,8 +68,7 @@ export class UserListComponent extends BaseComponent implements OnInit {
 
     // Subscribe to current user from store
     this.store.select(selectCurrentUser).subscribe(user => {
-      this.currentUser.set(user);
-      this.isAdmin.set(user?.role === 'ADMIN');
+      this.currentUser$.set(user);
     });
   }
 
@@ -127,7 +126,7 @@ export class UserListComponent extends BaseComponent implements OnInit {
     // Enable email and password fields for new users
     this.userForm.get('email')?.enable();
     this.userForm.get('password')?.enable();
-    this.userDialog = true;
+    this.userDialog.set(true);
   }
 
   /**
@@ -135,7 +134,7 @@ export class UserListComponent extends BaseComponent implements OnInit {
    * @param role - User role
    * @returns Severity level
    */
-  public getRoleSeverity(role: string): 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast' | undefined | null {
+  public getRoleSeverity = (role: string): 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast' | undefined | null => {
     switch (role) {
       case 'ADMIN':
         return 'danger';
@@ -169,7 +168,7 @@ export class UserListComponent extends BaseComponent implements OnInit {
     // Disable email and password fields when editing existing users
     this.userForm.get('email')?.disable();
     this.userForm.get('password')?.disable();
-    this.userDialog = true;
+    this.userDialog.set(true);
   }
 
   /**
@@ -196,7 +195,7 @@ export class UserListComponent extends BaseComponent implements OnInit {
     }
 
     // Prevent deleting yourself
-    if (this.currentUser()?.id === user.id) {
+    if (this.currentUser$()?.id === user.id) {
       this.messageService.add({
         severity: 'warn',
         summary: 'Cannot Delete',
@@ -247,7 +246,7 @@ export class UserListComponent extends BaseComponent implements OnInit {
    * Hide user detail dialog
    */
   public hideDialog(): void {
-    this.userDialog = false;
+    this.userDialog.set(false);
     this.selectedUser = null;
     this.userForm.reset();
   }

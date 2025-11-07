@@ -3,12 +3,12 @@
     <h1>Simple Auth Project</h1>
     
     <!-- Mobile menu toggle -->
-    <button class="menu-toggle" (click)="toggleMobileMenu()" [attr.aria-expanded]="isMobileMenuOpen" aria-label="Toggle menu">
-      <i class="pi" [ngClass]="isMobileMenuOpen ? 'pi-times' : 'pi-bars'"></i>
+    <button class="menu-toggle" (click)="toggleMobileMenu()" [attr.aria-expanded]="isMobileMenuOpen()" aria-label="Toggle menu">
+      <i class="pi" [ngClass]="isMobileMenuOpen() ? 'pi-times' : 'pi-bars'"></i>
     </button>
 
     <!-- Desktop & Mobile menu -->
-    <div class="header-actions" [class.mobile-open]="isMobileMenuOpen">
+    <div class="header-actions" [class.mobile-open]="isMobileMenuOpen()">
       @if (currentUser$ | async; as currentUser) {
       <span class="user-info">
         <span class="user-label">Logged in as:</span>

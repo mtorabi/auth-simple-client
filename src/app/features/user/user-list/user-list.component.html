@@ -56,7 +56,7 @@
     </ng-template>
   </p-card>
 
-  <p-dialog [(visible)]="userDialog" [style]="{ width: '450px' }" header="User Details" [modal]="true">
+  <p-dialog [visible]="userDialog()" (visibleChange)="userDialog.set($event)" [style]="{ width: '450px' }" header="User Details" [modal]="true">
     <ng-template #content>
       <form [formGroup]="userForm">
         <div class="form-group">
