@@ -1,35 +1,30 @@
 <div class="user-list-container">
+  <p-toast />
   <p-card>
     <ng-template pTemplate="header">
       <div class="card-header">
         <h2>User List</h2>
-        <div class="header-actions">
-          @if (currentUser$ | async; as currentUser) {
-            <span class="user-info">Logged in as: <strong>{{ currentUser.email }}</strong></span>
-          }
-          <p-button 
-            label="Logout" 
-            icon="pi pi-sign-out" 
-            (onClick)="logout()"
-            severity="secondary"
-            [outlined]="true">
-          </p-button>
-        </div>
       </div>
+
+
+      <p-toolbar class="toolbar-actions">
+        <ng-template #start>
+          <p-button label="New" icon="pi pi-plus" (onClick)="openNew()" />
+        </ng-template>
+      </p-toolbar>
+
     </ng-template>
 
     <ng-template pTemplate="content">
-      <p-message 
-        *ngIf="errorMessage()" 
-        severity="error" 
-        [text]="errorMessage()!">
+      @if (errorMessage()) {
+      <p-message severity="error">
+        {{ errorMessage() }}
       </p-message>
+      }
 
-      <p-table 
-        [value]="users()" 
-        [loading]="isLoading()"
-        [tableStyle]="{ 'min-width': '50rem' }"
-        styleClass="p-datatable-striped">
+
+      <p-table [value]="users()" [loading]="isLoading()" [tableStyle]="{ 'min-width': '50rem' }" [paginator]="true"
+        [rows]="10" class="p-datatable-striped" [scrollable]="true" scrollHeight="flex">
         <ng-template pTemplate="header">
           <tr>
             <th>ID</th>

@@ -17,21 +17,12 @@
       font-size: 1.5rem;
       font-weight: 600;
     }
+  }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-
-      .user-info {
-        color: var(--text-color-secondary);
-        font-size: 0.9rem;
-
-        strong {
-          color: var(--text-color);
-        }
-      }
-    }
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
   }
 
   p-message {
@@ -66,14 +57,14 @@
 
 ::ng-deep {
   .p-datatable {
-    .p-datatable-thead > tr > th {
+    .p-datatable-thead>tr>th {
       background-color: var(--surface-100);
       color: var(--text-color);
       font-weight: 600;
       padding: 1rem;
     }
 
-    .p-datatable-tbody > tr > td {
+    .p-datatable-tbody>tr>td {
       padding: 0.875rem 1rem;
     }
   }

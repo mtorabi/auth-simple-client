@@ -1,15 +1,15 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
 import { TableModule } from 'primeng/table';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
-import { Store } from '@ngrx/store';
+import { ToastModule } from 'primeng/toast';
+import { ToolbarModule } from 'primeng/toolbar';
 import { UserService } from '../user.service';
 import { UserProfile } from '../../../core/models/auth.model';
-import * as AuthActions from '../../../store/auth/auth.actions';
-import { selectCurrentUser } from '../../../store/auth/auth.selectors';
+import { BaseComponent } from '../../../core/components/base.component';
+import { MessageService } from 'primeng/api';
 
 /**
  * UserListComponent displays a list of all users in a table format.
@@ -25,26 +25,23 @@ import { selectCurrentUser } from '../../../store/auth/auth.selectors';
     CardModule,
     ButtonModule,
     MessageModule,
+    ToastModule,
+    ToolbarModule
   ],
-  providers: [UserService],
+  providers: [UserService, MessageService],
   templateUrl: './user-list.component.html',
   styleUrls: ['./user-list.component.scss']
 })
-export class UserListComponent implements OnInit {
-  users = signal<UserProfile[]>([]);
-  isLoading = signal(false);
-  errorMessage = signal<string | null>(null);
-  currentUser$;
+export class UserListComponent extends BaseComponent implements OnInit {
+  public users = signal<UserProfile[]>([]);
+  public isLoading = signal(false);
+  public errorMessage = signal<string | null>(null);
 
-  constructor(
-    private userService: UserService,
-    private store: Store,
-    private router: Router
-  ) {
-    this.currentUser$ = this.store.select(selectCurrentUser);
+  constructor(private userService: UserService) {
+    super();
   }
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
     this.loadUsers();
   }
 
@@ -67,10 +64,7 @@ export class UserListComponent implements OnInit {
     });
   }
 
-  /**
-   * Logout the current user and redirect to login page
-   */
-  public logout(): void {
-    this.store.dispatch(AuthActions.logout());
+  public openNew(): void {
+    // Placeholder for creating a new user
   }
 }
