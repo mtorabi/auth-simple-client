@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { ApiConfigService } from './api-config.service';
 
 interface HttpOptions {
@@ -25,8 +25,8 @@ export class HttpService {
    * @param endpoint - API endpoint path (e.g., '/users', '/auth/login')
    * @param options - Optional HTTP options
    */
-  get<T>(endpoint: string, options?: HttpOptions): Observable<T> {
-    return this.http.get<T>(this.apiConfig.getEndpoint(endpoint), options);
+  public get<T>(endpoint: string, options?: HttpOptions): Observable<T> {
+    return this.http.get<T>(this.apiConfig.getEndpoint(endpoint), options).pipe(tap(this.parseResponse));
   }
 
   /**
@@ -35,8 +35,8 @@ export class HttpService {
    * @param body - Request body
    * @param options - Optional HTTP options
    */
-  post<T>(endpoint: string, body: any, options?: HttpOptions): Observable<T> {
-    return this.http.post<T>(this.apiConfig.getEndpoint(endpoint), body, options);
+  public post<T>(endpoint: string, body: any, options?: HttpOptions): Observable<T> {
+    return this.http.post<T>(this.apiConfig.getEndpoint(endpoint), body, options).pipe(tap(this.parseResponse));
   }
 
   /**
@@ -45,8 +45,8 @@ export class HttpService {
    * @param body - Request body
    * @param options - Optional HTTP options
    */
-  put<T>(endpoint: string, body: any, options?: HttpOptions): Observable<T> {
-    return this.http.put<T>(this.apiConfig.getEndpoint(endpoint), body, options);
+  publicput<T>(endpoint: string, body: any, options?: HttpOptions): Observable<T> {
+    return this.http.put<T>(this.apiConfig.getEndpoint(endpoint), body, options).pipe(tap(this.parseResponse));
   }
 
   /**
@@ -55,8 +55,8 @@ export class HttpService {
    * @param body - Request body
    * @param options - Optional HTTP options
    */
-  patch<T>(endpoint: string, body: any, options?: HttpOptions): Observable<T> {
-    return this.http.patch<T>(this.apiConfig.getEndpoint(endpoint), body, options);
+  public patch<T>(endpoint: string, body: any, options?: HttpOptions): Observable<T> {
+    return this.http.patch<T>(this.apiConfig.getEndpoint(endpoint), body, options).pipe(tap(this.parseResponse));
   }
 
   /**
@@ -64,7 +64,23 @@ export class HttpService {
    * @param endpoint - API endpoint path
    * @param options - Optional HTTP options
    */
-  delete<T>(endpoint: string, options?: HttpOptions): Observable<T> {
-    return this.http.delete<T>(this.apiConfig.getEndpoint(endpoint), options);
+  public delete<T>(endpoint: string, options?: HttpOptions): Observable<T> {
+    return this.http.delete<T>(this.apiConfig.getEndpoint(endpoint), options).pipe(tap(this.parseResponse));
+  }
+
+  private parseResponse<T>(response: any): T {
+    if (response === null || response === undefined) {
+      throw new Error('Response is null or undefined');
+    }
+    if (typeof response !== 'object') {
+      throw new Error('Response is not an object');
+    }
+    if(response.success === false) {
+      throw new Error(response.message || 'API request failed');
+    }
+    if (!('data' in response)) {
+      throw new Error('Response does not contain data property');
+    }
+    return response.data as T;
   }
 }

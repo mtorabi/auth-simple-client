@@ -1,13 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { HttpService } from '../http.service';
+import { HttpService } from '../http/http.service';
 import {
   LoginCredentials,
   LoginResponse,
   RefreshTokenResponse,
   UserProfile,
   LogoutResponse
-} from './auth.model';
+} from '../../models/auth.model';
 
 /**
  * Authentication service for handling user authentication operations
@@ -15,7 +15,7 @@ import {
 @Injectable({
   providedIn: 'root'
 })
-export class AuthService {
+export class ApiEndpointsService {
   private httpService = inject(HttpService);
 
   /**
@@ -23,7 +23,7 @@ export class AuthService {
    * @param credentials - User login credentials
    * @returns Observable with access token, refresh token and user data
    */
-  login(credentials: LoginCredentials): Observable<LoginResponse> {
+  public login(credentials: LoginCredentials): Observable<LoginResponse> {
     return this.httpService.post<LoginResponse>('auth/login', credentials);
   }
 
@@ -31,7 +31,7 @@ export class AuthService {
    * Logout current user
    * @returns Observable with logout confirmation message
    */
-  logout(): Observable<LogoutResponse> {
+  public logout(): Observable<LogoutResponse> {
     return this.httpService.post<LogoutResponse>('auth/logout', {});
   }
 
@@ -39,7 +39,7 @@ export class AuthService {
    * Get current user profile
    * @returns Observable with user profile data
    */
-  getProfile(): Observable<UserProfile> {
+  public getProfile(): Observable<UserProfile> {
     return this.httpService.get<UserProfile>('auth/profile');
   }
 
@@ -48,7 +48,7 @@ export class AuthService {
    * @param refreshToken - The refresh token string
    * @returns Observable with new access token
    */
-  refreshToken(refreshToken: string): Observable<RefreshTokenResponse> {
+  public refreshToken(refreshToken: string): Observable<RefreshTokenResponse> {
     return this.httpService.post<RefreshTokenResponse>('auth/refresh', {
       refreshToken
     }) as Observable<RefreshTokenResponse>;
