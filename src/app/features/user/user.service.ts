@@ -45,4 +45,13 @@ export class UserService {
   public updateUser(id: number, userData: Partial<User>): Observable<User> {
     return this.userApiEndpoints.updateUser(id, userData);
   }
+
+  /**
+   * Delete user by ID
+   * @param id - User ID
+   * @returns Observable of void
+   */
+  public deleteUser(id: number): Observable<void> {
+    return this.userApiEndpoints.deleteUser(id);
+  }
 }

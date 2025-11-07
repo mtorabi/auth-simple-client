@@ -55,5 +55,13 @@ export class UserApiEndpointsService extends AuthenticatedApiEndpoints {
     return this.http.patch<User>(`/users/${id}`, userData, { headers });
   }
 
-  
+  /**
+   * Delete user by ID
+   * @param id - User ID
+   * @returns Observable of void
+   */
+  public deleteUser(id: number): Observable<void> {
+    const headers = this.getAuthHeaders();
+    return this.http.delete<void>(`/users/${id}`, { headers });
+  }
 }

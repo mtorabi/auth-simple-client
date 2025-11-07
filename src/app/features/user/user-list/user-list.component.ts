@@ -11,9 +11,10 @@ import { InputTextModule } from 'primeng/inputtext';
 import { Store } from '@ngrx/store';
 import { UserService } from '../user.service';
 import { BaseComponent } from '../../../core/components/base.component';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { Tag } from 'primeng/tag';
 import { Dialog } from 'primeng/dialog';
+import { ConfirmDialog } from 'primeng/confirmdialog';
 import { User } from '../../../core/models/user.model';
 import { UserProfile } from '../../../core/models/auth.model';
 import { selectCurrentUser } from '../../../store/auth/auth.selectors';
@@ -37,9 +38,10 @@ import { selectCurrentUser } from '../../../store/auth/auth.selectors';
     ToolbarModule,
     InputTextModule,
     Tag,
-    Dialog
+    Dialog,
+    ConfirmDialog
   ],
-  providers: [UserService, MessageService],
+  providers: [UserService, MessageService, ConfirmationService],
   templateUrl: './user-list.component.html',
   styleUrls: ['./user-list.component.scss']
 })
@@ -57,6 +59,7 @@ export class UserListComponent extends BaseComponent implements OnInit {
     private userService: UserService,
     private fb: FormBuilder,
     private messageService: MessageService,
+    private confirmationService: ConfirmationService,
     private store: Store
   ) {
     super();
@@ -167,7 +170,49 @@ export class UserListComponent extends BaseComponent implements OnInit {
       });
       return;
     }
-    // Placeholder for deleting a user
+
+    // Prevent deleting yourself
+    if (this.currentUser()?.id === user.id) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Cannot Delete',
+        detail: 'You cannot delete your own account'
+      });
+      return;
+    }
+
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete ${user.firstName} ${user.lastName}?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => {
+        this.deleteUser(user.id);
+      }
+    });
+  }
+
+  private deleteUser(userId: number): void {
+    this.userService.deleteUser(userId).subscribe({
+      next: () => {
+        // Remove the user from the list
+        const currentUsers = this.users();
+        this.users.set(currentUsers.filter(u => u.id !== userId));
+        
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'User deleted successfully'
+        });
+      },
+      error: (error) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: error.message || 'Failed to delete user'
+        });
+      }
+    });
   }
 
   public hideDialog(): void {
