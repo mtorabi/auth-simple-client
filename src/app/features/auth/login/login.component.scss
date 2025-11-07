@@ -3,7 +3,6 @@
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, var(--p-primary-color) 0%, var(--p-primary-600) 100%);
   padding: 1rem;
 }
 
@@ -52,6 +51,16 @@
     margin-top: 0.25rem;
     color: var(--p-red-500);
     font-size: 0.85rem;
+  }
+}
+
+// Error message container styling
+[role="alert"] {
+  min-height: 0;
+  margin-bottom: 1rem;
+  
+  &:empty {
+    margin-bottom: 0;
   }
 }
 

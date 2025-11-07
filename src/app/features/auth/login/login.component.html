@@ -15,12 +15,14 @@
         }
       </div>
 
-      @if (errorMessage$ | async; as error) {
-      <div role="alert" aria-live="assertive">
-        <p-message severity="error" [text]="error" styleClass="p-mb-3">
-        </p-message>
+      <!-- Error message container - always rendered for aria-live to work -->
+      <div role="alert" aria-live="assertive" aria-atomic="true">
+        @if (errorMessage$ | async; as error) {
+          <p-message severity="error" class="p-mb-3">
+            {{ error }}
+          </p-message>
+        }
       </div>
-      }
 
       <div class="form-group">
         <label for="email" class="form-label">
@@ -66,7 +68,7 @@
           aria-required="true"
           [attr.aria-invalid]="password?.invalid && password?.touched ? 'true' : 'false'"
           [attr.aria-describedby]="password?.invalid && password?.touched ? 'password-error' : null"
-          styleClass="p-password-fluid"
+          class="p-password-fluid"
           ariaLabel="Password input field"
         ></p-password>
         @if (password?.invalid && password?.touched) {

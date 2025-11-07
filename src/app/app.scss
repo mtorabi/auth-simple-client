@@ -31,7 +31,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  background-color: var(--surface-ground);
+  background: linear-gradient(135deg, var(--p-primary-color) 0%, var(--p-primary-600) 100%);
 }
 
 // Responsive
