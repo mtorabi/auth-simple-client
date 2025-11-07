@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { BehaviorSubject, Observable, tap } from "rxjs";
 import { ApiEndpointsService } from "./api-endpoints.service";
-import { LoginResponse, UserProfile } from "../../model/auth.model";
+import { LoginResponse, UserProfile } from "../../models/auth.model";
 
 const LOCAL_STORAGE_KEY = 'deskbird_auth';
 const TOKEN_STORAGE_KEY = LOCAL_STORAGE_KEY + '_token';
@@ -18,8 +18,13 @@ export class AuthService {
 
     constructor(private authEndpoints: ApiEndpointsService) {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (raw) {
-            this.currentUserSubject.next(JSON.parse(raw));
+        if (raw && raw !== 'undefined') {
+            try {
+                this.currentUserSubject.next(JSON.parse(raw));
+            } catch (error) {
+                console.error('Failed to parse stored user data:', error);
+                localStorage.removeItem(LOCAL_STORAGE_KEY);
+            }
         }
     }
 

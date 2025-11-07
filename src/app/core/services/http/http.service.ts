@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { ApiConfigService } from './api-config.service';
 
 interface HttpOptions {
@@ -17,8 +17,10 @@ interface HttpOptions {
   providedIn: 'root'
 })
 export class HttpService {
-  private http = inject(HttpClient);
-  private apiConfig = inject(ApiConfigService);
+  constructor(
+    private http: HttpClient,
+    private apiConfig: ApiConfigService
+  ) {}
 
   /**
    * Make a GET request to the API
@@ -26,7 +28,9 @@ export class HttpService {
    * @param options - Optional HTTP options
    */
   public get<T>(endpoint: string, options?: HttpOptions): Observable<T> {
-    return this.http.get<T>(this.apiConfig.getEndpoint(endpoint), options).pipe(tap(this.parseResponse));
+    return this.http.get<T>(this.apiConfig.getEndpoint(endpoint), options).pipe(
+      map((response) => this.parseResponse(response))
+    );
   }
 
   /**
@@ -36,7 +40,9 @@ export class HttpService {
    * @param options - Optional HTTP options
    */
   public post<T>(endpoint: string, body: any, options?: HttpOptions): Observable<T> {
-    return this.http.post<T>(this.apiConfig.getEndpoint(endpoint), body, options).pipe(tap(this.parseResponse));
+    return this.http.post<T>(this.apiConfig.getEndpoint(endpoint), body, options).pipe(
+      map((response) => this.parseResponse(response))
+    );
   }
 
   /**
@@ -45,8 +51,10 @@ export class HttpService {
    * @param body - Request body
    * @param options - Optional HTTP options
    */
-  publicput<T>(endpoint: string, body: any, options?: HttpOptions): Observable<T> {
-    return this.http.put<T>(this.apiConfig.getEndpoint(endpoint), body, options).pipe(tap(this.parseResponse));
+  public put<T>(endpoint: string, body: any, options?: HttpOptions): Observable<T> {
+    return this.http.put<T>(this.apiConfig.getEndpoint(endpoint), body, options).pipe(
+      map((response) => this.parseResponse(response))
+    );
   }
 
   /**
@@ -56,7 +64,9 @@ export class HttpService {
    * @param options - Optional HTTP options
    */
   public patch<T>(endpoint: string, body: any, options?: HttpOptions): Observable<T> {
-    return this.http.patch<T>(this.apiConfig.getEndpoint(endpoint), body, options).pipe(tap(this.parseResponse));
+    return this.http.patch<T>(this.apiConfig.getEndpoint(endpoint), body, options).pipe(
+      map((response) => this.parseResponse(response))
+    );
   }
 
   /**
@@ -65,7 +75,9 @@ export class HttpService {
    * @param options - Optional HTTP options
    */
   public delete<T>(endpoint: string, options?: HttpOptions): Observable<T> {
-    return this.http.delete<T>(this.apiConfig.getEndpoint(endpoint), options).pipe(tap(this.parseResponse));
+    return this.http.delete<T>(this.apiConfig.getEndpoint(endpoint), options).pipe(
+      map((response) => this.parseResponse(response))
+    );
   }
 
   private parseResponse<T>(response: any): T {

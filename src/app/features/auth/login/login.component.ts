@@ -7,6 +7,7 @@ import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { MessageModule } from 'primeng/message';
+import { AuthService } from '../../../core/services/auth/auth.service';
 
 /**
  * LoginComponent handles user authentication by providing a login form.
@@ -35,7 +36,8 @@ export class LoginComponent {
 
   public constructor(
     private fb: FormBuilder,
-    private router: Router
+    private router: Router,
+    private authService: AuthService
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -60,8 +62,16 @@ export class LoginComponent {
 
     const { email, password } = this.loginForm.value;
 
-    // TODO: Implement authentication service call
-    console.log('Login attempt:', { email, password });
+    this.authService.login(email, password).subscribe({
+      next: () => {
+        this.isLoading.set(false);
+        this.router.navigate(['/users']);
+      },
+      error: (error) => {
+        this.errorMessage.set(error.message || 'Login failed. Please check your credentials.');
+        this.isLoading.set(false);
+      }
+    });
   }
 
   public onForgotPassword(event: Event): void {
