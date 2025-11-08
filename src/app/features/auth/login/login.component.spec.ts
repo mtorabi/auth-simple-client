@@ -2,11 +2,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LoginComponent } from './login.component';
+import { provideZonelessChangeDetection } from '@angular/core';
+import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { selectAuthLoading, selectAuthError } from '../../../store/auth/auth.selectors';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;
   let fixture: ComponentFixture<LoginComponent>;
   let router: jasmine.SpyObj<Router>;
+  let store: MockStore;
 
   beforeEach(async () => {
     const routerSpy = jasmine.createSpyObj('Router', ['navigate']);
@@ -14,11 +18,19 @@ describe('LoginComponent', () => {
     await TestBed.configureTestingModule({
       imports: [LoginComponent, ReactiveFormsModule],
       providers: [
-        { provide: Router, useValue: routerSpy }
+        provideZonelessChangeDetection(),
+        { provide: Router, useValue: routerSpy },
+        provideMockStore({
+          selectors: [
+            { selector: selectAuthLoading, value: false },
+            { selector: selectAuthError, value: null }
+          ]
+        })
       ]
     }).compileComponents();
 
     router = TestBed.inject(Router) as jasmine.SpyObj<Router>;
+    store = TestBed.inject(MockStore);
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
